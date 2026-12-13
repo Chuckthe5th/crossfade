@@ -210,10 +210,12 @@ class EpubReaderActivity final : public Activity {
 
  public:
   explicit EpubReaderActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, std::unique_ptr<Epub> epub,
-                              int initialRefreshCountdown)
+                              int initialRefreshCountdown, std::optional<float> pendingProgress)
       : Activity("EpubReader", renderer, mappedInput),
         epub(std::move(epub)),
-        pagesUntilFullRefresh(initialRefreshCountdown) {}
+        pagesUntilFullRefresh(initialRefreshCountdown),
+        pendingPercentJump(pendingProgress.has_value()),
+        pendingSpineProgress(pendingProgress.value_or(0.0f)) {}
   void onEnter() override;
   void onExit() override;
   void loop() override;
