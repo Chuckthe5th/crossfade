@@ -26,8 +26,7 @@ namespace KOReaderAutoSync {
 // entirely unless APP_STATE.lastSleepFromReader is true.
 void pushOnSleep();
 
-// Call when a book is freshly opened from a browsing screen (Home/Covers/Titles) -- NOT on
-// boot-resume or quick-resume-from-sleep, where this would defeat the point of "quick." Pulls the
+// Call on a library open or when resuming the reader with Sync on Wake enabled. Pulls the
 // server's progress for epubPath and, if it's further than local, writes it into progress.bin
 // before the caller constructs the reader activity, so EpubReaderActivity's own
 // EpubReaderUtils::loadProgress() picks it up with no changes on its side. Only applies to EPUB

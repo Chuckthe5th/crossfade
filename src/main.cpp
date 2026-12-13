@@ -477,7 +477,10 @@ void setup() {
     APP_STATE.openEpubPath = "";
     APP_STATE.readerActivityLoadCount++;
     APP_STATE.saveToFile();
-    activityManager.goToReader(path, allowFastInitialReaderRefresh);
+    // Only opt into a network round trip on a user wake. The open path still checks the
+    // master auto-sync switch, file type, credentials and saved WiFi before connecting.
+    const bool syncOnWake = wakeupReason == HalGPIO::WakeupReason::PowerButton && KOREADER_STORE.getSyncOnWake();
+    activityManager.goToReader(path, allowFastInitialReaderRefresh, syncOnWake);
   }
 
   if (resume == BootResume::Silent) {

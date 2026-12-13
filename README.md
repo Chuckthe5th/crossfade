@@ -82,6 +82,8 @@ OPDS Browser and File Transfer are combined into a single **Transfer & Sync** Ho
 
 Optional — **Settings → KOReader Sync → Auto-Sync on Sleep/Open** (on by default once KOReader Sync is configured). Pushes your progress automatically when you sleep from the reader, and pulls the furthest progress between device and server when you open a book — never moving your position backward. Both directions are silent and WiFi-gated: skipped entirely with no saved network, and bounded so a slow connection can't delay sleep or leave the device half-woken.
 
+**Settings → KOReader Sync → Sync on Wake** (off by default) also checks for a later position when you wake the reader with an EPUB open. It requires Auto-Sync on Sleep/Open. Connecting to WiFi can add a few seconds to wake-up, including Quick Resume, and uses extra battery. If the network is unavailable, reading resumes locally.
+
 ### Hide button hints *(new in v1.1.0)*
 
 Optional — **Settings → System → Hide Button Hints**. Removes the on-screen row showing what each physical button does, and lets whatever's above it reclaim that space — the same behavior touch-capable devices already get automatically.
