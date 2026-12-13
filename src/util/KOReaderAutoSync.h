@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <string>
 
 class GfxRenderer;
@@ -29,9 +30,9 @@ void pushOnSleep();
 // Call when a book is freshly opened from a browsing screen (Home/Covers/Titles) -- NOT on
 // boot-resume or quick-resume-from-sleep, where this would defeat the point of "quick." Pulls the
 // server's progress for epubPath and, if it's further than local, writes it into progress.bin
-// before the caller constructs the reader activity, so EpubReaderActivity's own
-// EpubReaderUtils::loadProgress() picks it up with no changes on its side. Only applies to EPUB
+// before the caller constructs the reader activity. Returns a chapter fraction only if the
+// layout is unknown and the reader needs to finish the jump after pagination. Only applies to EPUB
 // files (matching the manual sync feature's own scope); a no-op for any other extension.
-void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer);
+std::optional<float> pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer);
 
 }  // namespace KOReaderAutoSync

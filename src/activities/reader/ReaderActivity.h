@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <optional>
 
 #include "activities/Activity.h"
 #include "activities/home/FileBrowserActivity.h"
@@ -12,6 +13,7 @@ class ReaderActivity final : public Activity {
   std::string initialBookPath;
   std::string currentBookPath;  // Track current book path for navigation
   bool allowFastInitialRefresh;
+  std::optional<float> pendingProgress;
   // Non-static (unlike the other loaders): draws the first-open indexing popup, which needs the renderer.
   std::unique_ptr<Epub> loadEpub(const std::string& path);
   static std::unique_ptr<Xtc> loadXtc(const std::string& path);
@@ -31,10 +33,11 @@ class ReaderActivity final : public Activity {
 
  public:
   explicit ReaderActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, std::string initialBookPath,
-                          bool allowFastInitialRefresh)
+                          bool allowFastInitialRefresh, std::optional<float> pendingProgress)
       : Activity("Reader", renderer, mappedInput),
         initialBookPath(std::move(initialBookPath)),
-        allowFastInitialRefresh(allowFastInitialRefresh) {}
+        allowFastInitialRefresh(allowFastInitialRefresh),
+        pendingProgress(pendingProgress) {}
   void onEnter() override;
   bool isReaderActivity() const override { return true; }
 };

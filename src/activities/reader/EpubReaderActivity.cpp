@@ -200,11 +200,16 @@ void EpubReaderActivity::onEnter() {
   if (EpubReaderUtils::loadProgress(epub->getCachePath(), currentSpineIndex, nextPageNumber,
                                     cachedChapterTotalPageCount)) {
     cachedSpineIndex = currentSpineIndex;
+    // The saved page count is a placeholder for this jump. Avoid remapping the resolved page a second time.
+    if (pendingPercentJump) cachedChapterTotalPageCount = 0;
     LOG_DBG("ERS", "Loaded cache: %d, %d", currentSpineIndex, nextPageNumber);
+  } else {
+    // Without the saved spine, the fraction could target a different chapter.
+    pendingPercentJump = false;
   }
   // We may want a better condition to detect if we are opening for the first time.
   // This will trigger if the book is re-opened at Chapter 0.
-  if (currentSpineIndex == 0) {
+  if (currentSpineIndex == 0 && !pendingPercentJump) {
     int textSpineIndex = epub->getSpineIndexForTextReference();
     if (textSpineIndex != 0) {
       currentSpineIndex = textSpineIndex;

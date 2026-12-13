@@ -237,15 +237,10 @@ void ActivityManager::goToTransferAndSync() {
 
 void ActivityManager::goToReader(std::string path, const bool allowFastInitialRefresh,
                                  const bool checkRemoteProgress) {
-  if (checkRemoteProgress) {
-    // Silent, best-effort: no-ops immediately (no radio) unless a saved WiFi network and KOReader
-    // credentials both exist, and never blocks longer than its own short bound. Writes
-    // progress.bin directly if it finds a further remote position, so ReaderActivity/
-    // EpubReaderActivity below picks it up via their own existing load path -- no changes needed
-    // there. See KOReaderAutoSync::pullFurthestOnOpen().
-    KOReaderAutoSync::pullFurthestOnOpen(path, renderer);
-  }
-  replaceActivity(std::make_unique<ReaderActivity>(renderer, mappedInput, std::move(path), allowFastInitialRefresh));
+  const auto pendingProgress =
+      checkRemoteProgress ? KOReaderAutoSync::pullFurthestOnOpen(path, renderer) : std::nullopt;
+  replaceActivity(std::make_unique<ReaderActivity>(renderer, mappedInput, std::move(path), allowFastInitialRefresh,
+                                                   pendingProgress));
 }
 
 void ActivityManager::goToSleep(bool fromTimeout) {

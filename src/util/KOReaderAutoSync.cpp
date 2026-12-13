@@ -196,19 +196,19 @@ void pushOnSleep() {
   disconnectWifi();
 }
 
-void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
+std::optional<float> pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
   if (!KOREADER_STORE.getAutoSyncEnabled()) {
     LOG_DBG("KOAuto", "Pull: gated out -- auto-sync disabled in settings");
-    return;
+    return std::nullopt;
   }
   if (epubPath.empty() || !FsHelpers::hasEpubExtension(epubPath)) {
     LOG_DBG("KOAuto", "Pull: gated out -- not an EPUB (path='%s')", epubPath.c_str());
-    return;
+    return std::nullopt;
   }
   if (WIFI_STORE.getCredentialCount() == 0 || !KOREADER_STORE.hasCredentials()) {
     LOG_DBG("KOAuto", "Pull: gated out -- %zu saved WiFi network(s), KOReader credentials %s",
             WIFI_STORE.getCredentialCount(), KOREADER_STORE.hasCredentials() ? "present" : "MISSING");
-    return;
+    return std::nullopt;
   }
 
   // See pushOnSleep()'s comment: this is the value most likely to explain a silent cross-device
@@ -221,12 +221,12 @@ void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
           hash.empty() ? "(empty)" : hash.c_str());
   if (hash.empty()) {
     LOG_DBG("KOAuto", "Pull: gated out -- empty document hash");
-    return;
+    return std::nullopt;
   }
 
   if (!connectToSavedWifi()) {
     LOG_DBG("KOAuto", "Pull: WiFi connect failed or timed out, giving up");
-    return;
+    return std::nullopt;
   }
   LOG_DBG("KOAuto", "Pull: WiFi connected (%s)", WiFi.SSID().c_str());
 
@@ -242,7 +242,7 @@ void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
     // the other device's.
     LOG_DBG("KOAuto", "Pull: no usable remote progress (%s), leaving local position",
             KOReaderSyncClient::errorString(getResult));
-    return;
+    return std::nullopt;
   }
 
   // First local book.bin build for this device happens here if it's never been opened locally --
@@ -251,7 +251,7 @@ void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
   auto epub = std::make_shared<Epub>(epubPath, "/.crosspoint");
   if (!loadEpubForSync(*epub, /*buildIfMissing=*/true)) {
     LOG_DBG("KOAuto", "Pull: could not load epub, skipping");
-    return;
+    return std::nullopt;
   }
 
   int spineIndex = 0;
@@ -268,7 +268,7 @@ void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
   if (remote.percentage <= localPercentage) {
     LOG_DBG("KOAuto", "Pull: local (%.4f) already >= remote (%.4f), leaving local position", localPercentage,
             remote.percentage);
-    return;
+    return std::nullopt;
   }
   LOG_DBG("KOAuto", "Pull: remote is further, mapping to a local position");
 
@@ -288,16 +288,17 @@ void pullFurthestOnOpen(const std::string& epubPath, GfxRenderer& renderer) {
   }
   if (!mapped.has_value()) {
     LOG_ERR("KOAuto", "Pull: found further remote progress but could not map it to a local position, giving up");
-    return;
+    return std::nullopt;
   }
   LOG_DBG("KOAuto", "Pull: mapped to spine=%d page=%d/%d", mapped->spineIndex, mapped->pageNumber, mapped->totalPages);
 
   if (!EpubReaderUtils::saveProgress(*epub, mapped->spineIndex, mapped->pageNumber, mapped->totalPages)) {
     LOG_ERR("KOAuto", "Pull: found further remote progress but failed to save it locally");
-    return;
+    return std::nullopt;
   }
   LOG_DBG("KOAuto", "Pull: applied remote position (local was %.4f, remote %.4f) -> spine=%d page=%d/%d",
           localPercentage, remote.percentage, mapped->spineIndex, mapped->pageNumber, mapped->totalPages);
+  return mapped->deferredSpineProgress;
 }
 
 }  // namespace KOReaderAutoSync

@@ -841,7 +841,10 @@ CrossPointPosition ProgressMapper::toCrossPoint(const std::shared_ptr<Epub>& epu
   const size_t prevCum = (result.spineIndex > 0) ? epub->getCumulativeSpineItemSize(result.spineIndex - 1) : 0;
   const size_t spineSize = epub->getCumulativeSpineItemSize(result.spineIndex) - prevCum;
 
+  // A density estimate or fallback of one is not evidence that the chapter fits on one page.
+  bool hasPageCount = false;
   if (result.spineIndex == currentSpineIndex && totalPagesInCurrentSpine > 0) {
+    hasPageCount = true;
     result.totalPages = totalPagesInCurrentSpine;
   } else if (currentSpineIndex >= 0 && currentSpineIndex < spineCount && totalPagesInCurrentSpine > 0) {
     const size_t pc = (currentSpineIndex > 0) ? epub->getCumulativeSpineItemSize(currentSpineIndex - 1) : 0;
@@ -853,7 +856,8 @@ CrossPointPosition ProgressMapper::toCrossPoint(const std::shared_ptr<Epub>& epu
 
   if (result.totalPages <= 0) {
     Section tempSection(epub, result.spineIndex, renderer);
-    if (auto cachedCount = tempSection.getCachedPageCount()) {
+    if (auto cachedCount = tempSection.getCachedPageCount(); cachedCount && *cachedCount > 0) {
+      hasPageCount = true;
       result.totalPages = *cachedCount;
     } else if (fallbackTotalPages > 0) {
       result.totalPages = fallbackTotalPages;
@@ -964,6 +968,11 @@ CrossPointPosition ProgressMapper::toCrossPoint(const std::shared_ptr<Epub>& epu
         LOG_DBG("PM", "Paragraph %u not found in section LUT", result.paragraphIndex);
       }
     }
+  }
+
+  if (!hasPageCount && result.totalPages == 1) {
+    if (intra > 0.0f) result.deferredSpineProgress = intra;
+    return result;
   }
 
   // A one-page spine has no intra-chapter granularity: intra * (totalPages - 1) collapses to
