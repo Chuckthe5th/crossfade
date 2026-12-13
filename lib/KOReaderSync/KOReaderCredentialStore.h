@@ -36,6 +36,7 @@ class KOReaderCredentialStore : public PersistableStore<KOReaderCredentialStore>
   // independent of the credentials/WiFi gates those already check. Defaults on: a user who's
   // configured KOReader sync at all has already opted in to syncing with this server.
   bool autoSyncEnabled = true;
+  bool syncOnWake = false;  // Opt in to the extra WiFi round trip when resuming an open book.
 
   // Private constructor for singleton
   KOReaderCredentialStore() = default;
@@ -88,6 +89,9 @@ class KOReaderCredentialStore : public PersistableStore<KOReaderCredentialStore>
   // "Sync Progress" reader-menu action, which is unaffected by this setting.
   void setAutoSyncEnabled(bool enabled);
   bool getAutoSyncEnabled() const { return autoSyncEnabled; }
+
+  void setSyncOnWake(bool enabled) { syncOnWake = enabled; }
+  bool getSyncOnWake() const { return syncOnWake; }
 };
 
 // Helper macro to access credential store

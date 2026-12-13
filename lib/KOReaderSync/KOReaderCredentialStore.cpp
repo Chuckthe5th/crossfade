@@ -27,6 +27,7 @@ void KOReaderCredentialStore::toJson(JsonDocument& doc) const {
   doc["sendMetadata"] = getSendMetadata();
   doc["syncBehavior"] = static_cast<uint8_t>(getSyncBehavior());
   doc["autoSyncEnabled"] = getAutoSyncEnabled();
+  doc["syncOnWake"] = getSyncOnWake();
 }
 
 bool KOReaderCredentialStore::fromJson(JsonVariantConst doc) {
@@ -73,6 +74,7 @@ bool KOReaderCredentialStore::fromJson(JsonVariantConst doc) {
   }
 
   setAutoSyncEnabled(doc["autoSyncEnabled"] | true);
+  setSyncOnWake(doc["syncOnWake"] | false);
 
   if (needsResave) {
     LOG_DBG("KRS", "Resaving KOReader credentials to update format");
