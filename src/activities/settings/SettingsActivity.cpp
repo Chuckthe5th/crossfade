@@ -66,23 +66,21 @@ void SettingsActivity::rebuildSettingsLists() {
           SETTINGS.shortPwrBtn != CrossPointSettings::SHORT_PWRBTN::FOOTNOTES) {
         continue;
       }
-      controlsSettings.push_back(setting);
+      if (setting.nameId == StrId::STR_READER_FRONT_BUTTONS_ENABLED) {
+        // Keep both device-only actions next to the persisted toggle.
+        controlsSettings.push_back(SettingInfo::Action(StrId::STR_REMAP_FRONT_BUTTONS, SettingAction::RemapFrontButtons));
+        controlsSettings.push_back(setting);
+        controlsSettings.push_back(
+            SettingInfo::Action(StrId::STR_REMAP_READER_FRONT_BUTTONS, SettingAction::RemapReaderFrontButtons));
+      } else {
+        controlsSettings.push_back(setting);
+      }
     } else if (setting.category == StrId::STR_CAT_SYSTEM) {
       systemSettings.push_back(setting);
     }
   }
 
-  // Append device-only ACTION items
-  if (!BoardConfig::hasTouch()) {
-    controlsSettings.insert(controlsSettings.begin(),
-                            SettingInfo::Action(StrId::STR_REMAP_FRONT_BUTTONS, SettingAction::RemapFrontButtons));
-    controlsSettings.insert(
-        controlsSettings.begin() + 1,
-        SettingInfo::Toggle(StrId::STR_READER_FRONT_BUTTONS_ENABLED, &CrossPointSettings::readerFrontButtonsEnabled,
-                            "readerFrontButtonsEnabled", StrId::STR_CAT_CONTROLS));
-    controlsSettings.insert(controlsSettings.begin() + 2, SettingInfo::Action(StrId::STR_REMAP_READER_FRONT_BUTTONS,
-                                                                              SettingAction::RemapReaderFrontButtons));
-  }
+  // Append device-only system actions.
   systemSettings.push_back(SettingInfo::Action(StrId::STR_WIFI_NETWORKS, SettingAction::Network));
   systemSettings.push_back(SettingInfo::Action(StrId::STR_KOREADER_SYNC, SettingAction::KOReaderSync));
   systemSettings.push_back(SettingInfo::Action(StrId::STR_OPDS_SERVERS, SettingAction::OPDSBrowser));
