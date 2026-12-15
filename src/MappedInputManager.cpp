@@ -19,10 +19,7 @@ bool MappedInputManager::isNavDirectionSwapped() const {
 
 bool MappedInputManager::mapButton(const Button button, bool (HalGPIO::*fn)(uint8_t) const) const {
   const auto sideLayout = SETTINGS.sideButtonLayout;
-  // The reader-specific table only applies while an actual reader activity is current (see
-  // Activity::onEnter(), which sets this on every activity transition) AND the user has opted
-  // into it -- readerFrontButtonBack etc. can hold a previously-set mapping even while disabled,
-  // so this check must gate on the toggle, not just whether those fields differ from default.
+  // Keep the toggle check because disabled mappings can still contain custom values.
   const bool useReaderMapping = readerContextActive && SETTINGS.readerFrontButtonsEnabled;
 
   switch (button) {

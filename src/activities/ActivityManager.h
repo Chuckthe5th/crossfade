@@ -43,6 +43,7 @@ class ActivityManager {
   std::vector<std::unique_ptr<Activity>> stackActivities;
   std::unique_ptr<Activity> currentActivity;
 
+  void activate(std::unique_ptr<Activity>&& activity);
   void exitActivity(const RenderLock& lock);
 
   // Pending activity to be launched on next loop iteration
