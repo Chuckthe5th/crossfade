@@ -279,6 +279,10 @@ inline std::vector<SettingInfo> getSettingsList(const SdCardFontRegistry* regist
                           {StrId::STR_IMAGES_DISPLAY, StrId::STR_IMAGES_PLACEHOLDER, StrId::STR_IMAGES_SUPPRESS},
                           "imageRendering", StrId::STR_CAT_READER),
         // --- Controls ---
+        // Keep this toggle in the shared list so it survives a save/load cycle.
+        // The four assignments are stored separately, even while disabled.
+        SettingInfo::Toggle(StrId::STR_READER_FRONT_BUTTONS_ENABLED, &CrossPointSettings::readerFrontButtonsEnabled,
+                            "readerFrontButtonsEnabled", StrId::STR_CAT_CONTROLS),
         SettingInfo::Enum(StrId::STR_SIDE_BTN_LAYOUT, &CrossPointSettings::sideButtonLayout,
                           {StrId::STR_PREV_NEXT, StrId::STR_NEXT_PREV, StrId::STR_DISABLED}, "sideButtonLayout",
                           StrId::STR_CAT_CONTROLS),
@@ -451,7 +455,8 @@ inline std::vector<SettingInfo> getSettingsList(const SdCardFontRegistry* regist
   if (BoardConfig::hasTouch()) {
     v.erase(std::remove_if(v.begin(), v.end(),
                            [](const SettingInfo& s) {
-                             return s.nameId == StrId::STR_FRONT_BTN_FOLLOW_ORIENTATION ||
+                             return s.nameId == StrId::STR_READER_FRONT_BUTTONS_ENABLED ||
+                                    s.nameId == StrId::STR_FRONT_BTN_FOLLOW_ORIENTATION ||
                                     s.nameId == StrId::STR_SUNLIGHT_FADING_FIX;
                            }),
             v.end());

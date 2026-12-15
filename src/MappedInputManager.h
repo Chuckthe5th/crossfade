@@ -61,12 +61,8 @@ class MappedInputManager {
   // so portrait UI (home, settings) never swaps while the reader and its menus do.
   [[nodiscard]] bool isNavDirectionSwapped() const;
 
-  // Set by Activity::onEnter() on every activity transition, to whatever the *new* current
-  // activity's isReaderActivity() reports -- self-correcting for both entering and leaving reader
-  // context, with no per-reader-activity wiring needed. Gates SETTINGS.readerFrontButtonBack/
-  // Confirm/Left/Right in mapButton()/mapLabels(): only actual reading activities (EpubReader/Txt/
-  // XtcReaderActivity) report true, so reader sub-menus (chapter list, bookmarks, the reader menu
-  // itself) still use the system mapping like everything else.
+  // ActivityManager updates this on every change of the foreground activity, including
+  // returns from menus. Only the foreground reader uses the reader-specific buttons.
   void setReaderContext(const bool active) { readerContextActive = active; }
 
  private:

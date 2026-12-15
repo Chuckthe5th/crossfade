@@ -107,7 +107,7 @@ void ActivityManager::loop() {
         continue;  // Will launch goHome immediately
 
       } else {
-        currentActivity = std::move(stackActivities.back());
+        activate(std::move(stackActivities.back()));
         stackActivities.pop_back();
         LOG_DBG("ACT", "Popped from activity stack, new size = %zu", stackActivities.size());
         // Handle result if necessary
@@ -148,7 +148,7 @@ void ActivityManager::loop() {
         LOG_DBG("ACT", "Pushed to activity stack, new size = %zu", stackActivities.size());
       }
       pendingAction = PendingAction::None;
-      currentActivity = std::move(pendingActivity);
+      activate(std::move(pendingActivity));
 
       lock.unlock();  // onEnter may acquire its own lock
       currentActivity->onEnter();
@@ -165,6 +165,13 @@ void ActivityManager::loop() {
       xTaskNotify(renderTaskHandle, 1, eIncrement);
     }
   }
+}
+
+void ActivityManager::activate(std::unique_ptr<Activity>&& activity) {
+  currentActivity = std::move(activity);
+  // A pop resumes the existing activity without onEnter(). Restore its input mapping
+  // before the result handler runs. Menus above a reader still use the system mapping.
+  mappedInput.setReaderContext(currentActivity->isReaderActivity());
 }
 
 void ActivityManager::exitActivity(const RenderLock& lock) {
@@ -184,7 +191,7 @@ void ActivityManager::replaceActivity(std::unique_ptr<Activity>&& newActivity) {
     pendingAction = PendingAction::Replace;
   } else {
     // No current activity, safe to launch immediately
-    currentActivity = std::move(newActivity);
+    activate(std::move(newActivity));
     currentActivity->onEnter();
   }
 }
